@@ -4,7 +4,6 @@ import BudgetVsActual from './components/BudgetVsActual'
 import Forecast from './components/Forecast'
 import FinancialInsights from './components/FinancialInsights'
 import FinancialOverview from './components/FinancialOverview'
-import Link from 'next/link'
 import { Download } from 'lucide-react'
 import ReportMetricCard from './components/ReportMetricCard'
 import CategoryBreakdown from './components/CategoryBreakdown'
@@ -46,13 +45,13 @@ export default async function ReportsPage({
           <p className="mt-2 text-gray-500">Analyze company financial performance.</p>
         </div>
 
-        <Link
+        <a
           href={`/reports/export?month=${selectedMonth}`}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-800"
         >
           <Download size={18} aria-hidden="true" />
           Export CSV
-        </Link>
+        </a>
       </header>
 
       <MonthSelector availableMonths={availableMonths} selectedMonth={selectedMonth} />
