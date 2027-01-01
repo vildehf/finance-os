@@ -1,130 +1,40 @@
-import MonthSelector from "./components/MonthSelector";
-import MonthlyPerformance from "./components/MonthlyPerformance";
-import BudgetVsActual from "./components/BudgetVsActual";
-import Forecast from "./components/Forecast";
-import { calculateForecast } from "./lib/forecast";
-import { generateFinancialInsights } from "./lib/insights";
-import FinancialInsights from "./components/FinancialInsights";
-import { getBudgetByMonth, getExpensesByCategory } from "./lib/report-data";
-import {
-  calculateBarWidth,
-  calculatePercentageChange,
-  formatMonthLabel,
-  calculateBudgetVariance,
-} from "./lib/report-calculations";
-import FinancialOverview from "./components/FinancialOverview";
-import Link from "next/link";
-import { Download } from "lucide-react";
-import ReportMetricCard from "./components/ReportMetricCard";
-import CategoryBreakdown from "./components/CategoryBreakdown";
-import { getReportPeriodData } from "./lib/report-page-data";
+import MonthSelector from './components/MonthSelector'
+import MonthlyPerformance from './components/MonthlyPerformance'
+import BudgetVsActual from './components/BudgetVsActual'
+import Forecast from './components/Forecast'
+import FinancialInsights from './components/FinancialInsights'
+import FinancialOverview from './components/FinancialOverview'
+import Link from 'next/link'
+import { Download } from 'lucide-react'
+import ReportMetricCard from './components/ReportMetricCard'
+import CategoryBreakdown from './components/CategoryBreakdown'
+import { getReportPeriodData } from './lib/report-page-data'
 
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{ month?: string }>
 }) {
-  const params = await searchParams;
+  const params = await searchParams
 
   // Henter transaksjonstall som brukes i rapportberegningene.
   const {
     availableMonths,
     selectedMonth,
-    previousMonth,
+    selectedMonthLabel,
+    previousMonthLabel,
     hasPreviousMonthData,
     selectedFinancials,
     previousFinancials,
-  } = await getReportPeriodData(params.month);
-
-  // Henter utgifter gruppert etter kategori for valgt rapportmåned.
-  const expensesByCategory = await getExpensesByCategory(selectedMonth);
-  const categoryExpenses = expensesByCategory.map((item) => ({
-    category: item.category,
-    total: Number(item.total),
-  }));
-
-  // Henter budsjettet som tilhører måneden brukeren har valgt.
-  const selectedBudget = await getBudgetByMonth(selectedMonth);
-
-  // Lager lesbare labels for valgt måned og måneden før.
-  const selectedMonthLabel = formatMonthLabel(selectedMonth);
-  const previousMonthLabel = formatMonthLabel(previousMonth);
-
-  const selectedRevenue = selectedFinancials.revenue;
-  const selectedExpenses = selectedFinancials.expenses;
-  const selectedProfit = selectedFinancials.profit;
-
-  // Gjør budsjettert revenue og expenses om fra PostgreSQL numeric til number.
-  const budgetRevenue = Number(selectedBudget?.revenue ?? 0);
-  const budgetExpenses = Number(selectedBudget?.expenses ?? 0);
-
-  // Beregner budsjettert profit i stedet for å lagre samme informasjon i databasen.
-  const budgetProfit = budgetRevenue - budgetExpenses;
-
-  // Beregner avviket mellom faktiske tall og budsjettet.
-  const {
-    revenue: revenueVariance,
-    expenses: expensesVariance,
-    profit: profitVariance,
-  } = calculateBudgetVariance(
-    {
-      revenue: selectedRevenue,
-      expenses: selectedExpenses,
-      profit: selectedProfit,
-    },
-    {
-      revenue: budgetRevenue,
-      expenses: budgetExpenses,
-      profit: budgetProfit,
-    },
-  );
-
-  const previousRevenue = previousFinancials.revenue;
-  const previousExpenses = previousFinancials.expenses;
-  const previousProfit = previousFinancials.profit;
-
-  // Beregner prosentvis endring fra forrige måned til valgt. måned.
-  const revenueChange = calculatePercentageChange(
-    selectedRevenue,
-    previousRevenue,
-  );
-
-  const expensesChange = calculatePercentageChange(
-    selectedExpenses,
-    previousExpenses,
-  );
-
-  const profitChange = calculatePercentageChange(
-    selectedProfit,
-    previousProfit,
-  );
-
-  const previousRevenueWidth = calculateBarWidth(
-    previousRevenue,
-    selectedRevenue,
-  );
-
-  const previousExpensesWidth = calculateBarWidth(
-    previousExpenses,
-    selectedExpenses,
-  );
-
-  const previousProfitWidth = calculateBarWidth(previousProfit, selectedProfit);
-
-  // Genererer finansielle innsikter fra rapportdataene som allerede er hentet.
-  const insights = generateFinancialInsights({
-    month: selectedMonth,
-    revenue: selectedRevenue,
-    expenses: selectedExpenses,
-    profit: selectedProfit,
-    previousMonth: hasPreviousMonthData ? previousMonthLabel : null,
-    previousRevenue: hasPreviousMonthData ? previousRevenue : null,
-    previousExpenses: hasPreviousMonthData ? previousExpenses : null,
-    budgetProfit: selectedBudget ? budgetProfit : null,
-  });
-
-  // Beregner forecast for måneden etter valgt rapportperiode.
-  const forecast = await calculateForecast(selectedMonth);
+    selectedBudget,
+    budget,
+    budgetVariance,
+    categoryExpenses,
+    changes,
+    widths,
+    insights,
+    forecast,
+  } = await getReportPeriodData(params.month)
 
   return (
     <main className="min-h-screen bg-slate-50 p-4 md:p-8">
@@ -133,9 +43,7 @@ export default async function ReportsPage({
         <div>
           <h1 className="text-3xl font-semibold">Reports</h1>
 
-          <p className="mt-2 text-gray-500">
-            Analyze company financial performance.
-          </p>
+          <p className="mt-2 text-gray-500">Analyze company financial performance.</p>
         </div>
 
         <Link
@@ -147,27 +55,23 @@ export default async function ReportsPage({
         </Link>
       </header>
 
-      <MonthSelector
-        availableMonths={availableMonths}
-        selectedMonth={selectedMonth}
-      />
+      <MonthSelector availableMonths={availableMonths} selectedMonth={selectedMonth} />
 
-      {/* Nøkkeltall for valgt måned */}
       {/* Nøkkeltall for valgt måned */}
       <section className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
         <ReportMetricCard
           label="Revenue"
-          amount={selectedRevenue}
+          amount={selectedFinancials.revenue}
           href={`/transactions?month=${selectedMonth}&type=revenue`}
         />
 
         <ReportMetricCard
           label="Expenses"
-          amount={selectedExpenses}
+          amount={selectedFinancials.expenses}
           href={`/transactions?month=${selectedMonth}&type=expense`}
         />
 
-        <ReportMetricCard label="Profit" amount={selectedProfit} />
+        <ReportMetricCard label="Profit" amount={selectedFinancials.profit} />
       </section>
 
       {/* Månedssammenligning */}
@@ -175,42 +79,22 @@ export default async function ReportsPage({
         hasPreviousMonthData={hasPreviousMonthData}
         previousMonth={{
           label: previousMonthLabel,
-          revenue: previousRevenue,
-          expenses: previousExpenses,
-          profit: previousProfit,
+          ...previousFinancials,
         }}
         selectedMonth={{
           label: selectedMonthLabel,
-          revenue: selectedRevenue,
-          expenses: selectedExpenses,
-          profit: selectedProfit,
+          ...selectedFinancials,
         }}
-        changes={{
-          revenue: revenueChange,
-          expenses: expensesChange,
-          profit: profitChange,
-        }}
+        changes={changes}
       />
 
       {/* Viser budsjett-sammenligning når budsjett finnes, ellers en tydelig melding. */}
       {selectedBudget ? (
         <BudgetVsActual
           monthLabel={selectedMonthLabel}
-          budget={{
-            revenue: budgetRevenue,
-            expenses: budgetExpenses,
-            profit: budgetProfit,
-          }}
-          actual={{
-            revenue: selectedRevenue,
-            expenses: selectedExpenses,
-            profit: selectedProfit,
-          }}
-          variance={{
-            revenue: revenueVariance,
-            expenses: expensesVariance,
-            profit: profitVariance,
-          }}
+          budget={budget}
+          actual={selectedFinancials}
+          variance={budgetVariance}
         />
       ) : (
         <section className="mt-10 rounded-lg border p-5">
@@ -240,8 +124,7 @@ export default async function ReportsPage({
         <section className="mt-10 rounded-lg border p-5">
           <h2 className="text-xl font-semibold">Forecast unavailable</h2>
           <p className="mt-2 text-sm text-gray-500">
-            At least 3 months of transaction history are required to calculate a
-            forecast.
+            At least 3 months of transaction history are required to calculate a forecast.
           </p>
         </section>
       )}
@@ -251,22 +134,14 @@ export default async function ReportsPage({
         hasPreviousMonthData={hasPreviousMonthData}
         previousMonth={{
           label: previousMonthLabel,
-          revenue: previousRevenue,
-          expenses: previousExpenses,
-          profit: previousProfit,
+          ...previousFinancials,
         }}
         selectedMonth={{
           label: selectedMonthLabel,
-          revenue: selectedRevenue,
-          expenses: selectedExpenses,
-          profit: selectedProfit,
+          ...selectedFinancials,
         }}
-        widths={{
-          revenue: previousRevenueWidth,
-          expenses: previousExpensesWidth,
-          profit: previousProfitWidth,
-        }}
+        widths={widths}
       />
     </main>
-  );
+  )
 }
