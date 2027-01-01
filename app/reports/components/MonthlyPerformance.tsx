@@ -1,20 +1,20 @@
 type MonthData = {
-  label: string;
-  revenue: number;
-  expenses: number;
-  profit: number;
-};
+  label: string
+  revenue: number
+  expenses: number
+  profit: number
+}
 
 type MonthlyPerformanceProps = {
-  previousMonth: MonthData;
-  selectedMonth: MonthData;
-  hasPreviousMonthData: boolean;
+  previousMonth: MonthData
+  selectedMonth: MonthData
+  hasPreviousMonthData: boolean
   changes: {
-    revenue: number | null;
-    expenses: number | null;
-    profit: number | null;
-  };
-};
+    revenue: number | null
+    expenses: number | null
+    profit: number | null
+  }
+}
 
 export default function MonthlyPerformance({
   hasPreviousMonthData,
@@ -40,13 +40,13 @@ export default function MonthlyPerformance({
           {hasPreviousMonthData ? (
             <>
               <p className="mt-2 font-medium">
-                Revenue: {previousMonth.revenue.toLocaleString("nb-NO")} kr
+                Revenue: {previousMonth.revenue.toLocaleString('nb-NO')} kr
               </p>
               <p className="mt-2 font-medium">
-                Expenses: {previousMonth.expenses.toLocaleString("nb-NO")} kr
+                Expenses: {previousMonth.expenses.toLocaleString('nb-NO')} kr
               </p>
               <p className="mt-2 font-medium">
-                Profit: {previousMonth.profit.toLocaleString("nb-NO")} kr
+                Profit: {previousMonth.profit.toLocaleString('nb-NO')} kr
               </p>
             </>
           ) : (
@@ -61,17 +61,17 @@ export default function MonthlyPerformance({
           <h3 className="text-sm text-gray-500">{selectedMonth.label}</h3>
 
           <p className="mt-2 font-medium">
-            Revenue: {selectedMonth.revenue.toLocaleString("nb-NO")} kr
+            Revenue: {selectedMonth.revenue.toLocaleString('nb-NO')} kr
           </p>
 
-          <p className="mt-1 text-sm text-green-600">
+          <p className="mt-1 text-sm text-green-700">
             {changes.revenue === null
               ? `No comparison available for ${previousMonth.label}`
               : `${changes.revenue.toFixed(1)}% from ${previousMonth.label}`}
           </p>
 
           <p className="mt-2 font-medium">
-            Expenses: {selectedMonth.expenses.toLocaleString("nb-NO")} kr
+            Expenses: {selectedMonth.expenses.toLocaleString('nb-NO')} kr
           </p>
 
           <p className="mt-1 text-sm text-gray-500">
@@ -81,10 +81,10 @@ export default function MonthlyPerformance({
           </p>
 
           <p className="mt-2 font-medium">
-            Profit: {selectedMonth.profit.toLocaleString("nb-NO")} kr
+            Profit: {selectedMonth.profit.toLocaleString('nb-NO')} kr
           </p>
 
-          <p className="mt-1 text-sm text-green-600">
+          <p className="mt-1 text-sm text-green-700">
             {changes.profit === null
               ? `No comparison available for ${previousMonth.label}`
               : `${changes.profit.toFixed(1)}% from ${previousMonth.label}`}
@@ -92,5 +92,5 @@ export default function MonthlyPerformance({
         </article>
       </div>
     </section>
-  );
+  )
 }
