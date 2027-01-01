@@ -58,3 +58,33 @@ export function getMonthlyFinancials(totals: MonthlyTotal[], month: string) {
     profit: revenue - expenses,
   };
 }
+
+export function resolveReportMonth(
+  requestedMonth: string | undefined,
+  availableMonths: string[],
+): string {
+  const latestMonth = availableMonths.at(-1) ?? "2026-09";
+
+  return requestedMonth && availableMonths.includes(requestedMonth)
+    ? requestedMonth
+    : latestMonth;
+}
+
+export function calculateBudgetVariance(
+  actual: {
+    revenue: number;
+    expenses: number;
+    profit: number;
+  },
+  budget: {
+    revenue: number;
+    expenses: number;
+    profit: number;
+  },
+) {
+  return {
+    revenue: actual.revenue - budget.revenue,
+    expenses: actual.expenses - budget.expenses,
+    profit: actual.profit - budget.profit,
+  };
+}
