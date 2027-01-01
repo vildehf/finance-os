@@ -5,23 +5,19 @@ import Forecast from "./components/Forecast";
 import { calculateForecast } from "./lib/forecast";
 import { generateFinancialInsights } from "./lib/insights";
 import FinancialInsights from "./components/FinancialInsights";
-import {
-  getBudgetByMonth,
-  getTotalsByMonthAndType,
-  getExpensesByCategory,
-} from "./lib/report-data";
+import { getBudgetByMonth, getExpensesByCategory } from "./lib/report-data";
 import {
   calculateBarWidth,
   calculatePercentageChange,
   formatMonthLabel,
-  getMonthlyFinancials,
-  getPreviousMonth,
+  calculateBudgetVariance,
 } from "./lib/report-calculations";
 import FinancialOverview from "./components/FinancialOverview";
 import Link from "next/link";
 import { Download } from "lucide-react";
 import ReportMetricCard from "./components/ReportMetricCard";
 import CategoryBreakdown from "./components/CategoryBreakdown";
+import { getReportPeriodData } from "./lib/report-page-data";
 
 export default async function ReportsPage({
   searchParams,
@@ -31,15 +27,14 @@ export default async function ReportsPage({
   const params = await searchParams;
 
   // Henter transaksjonstall som brukes i rapportberegningene.
-  const totalsByMonthAndType = await getTotalsByMonthAndType();
-
-  // Lager en sortert liste over måneder som finnes i transaksjonsdataene.
-  const availableMonths = [
-    ...new Set(totalsByMonthAndType.map((row) => row.month)),
-  ].sort();
-  // Bruker nyeste tilgjengelige måned dersom URL-en ikke har valgt en måned.
-  const latestMonth = availableMonths.at(-1) ?? "2026-09";
-  const selectedMonth = params.month ?? latestMonth;
+  const {
+    availableMonths,
+    selectedMonth,
+    previousMonth,
+    hasPreviousMonthData,
+    selectedFinancials,
+    previousFinancials,
+  } = await getReportPeriodData(params.month);
 
   // Henter utgifter gruppert etter kategori for valgt rapportmåned.
   const expensesByCategory = await getExpensesByCategory(selectedMonth);
@@ -51,21 +46,9 @@ export default async function ReportsPage({
   // Henter budsjettet som tilhører måneden brukeren har valgt.
   const selectedBudget = await getBudgetByMonth(selectedMonth);
 
-  // Finner måneden før valgt måned for måned-til-måned-sammenligningen.
-  const previousMonth = getPreviousMonth(selectedMonth);
-
-  // Sjekker om forrige måned faktisk finnes i transaksjonsdataene.
-  const hasPreviousMonthData = availableMonths.includes(previousMonth);
-
   // Lager lesbare labels for valgt måned og måneden før.
   const selectedMonthLabel = formatMonthLabel(selectedMonth);
   const previousMonthLabel = formatMonthLabel(previousMonth);
-
-  // Henter økonomitallene for måneden brukeren har valgt.
-  const selectedFinancials = getMonthlyFinancials(
-    totalsByMonthAndType,
-    selectedMonth,
-  );
 
   const selectedRevenue = selectedFinancials.revenue;
   const selectedExpenses = selectedFinancials.expenses;
@@ -79,14 +62,21 @@ export default async function ReportsPage({
   const budgetProfit = budgetRevenue - budgetExpenses;
 
   // Beregner avviket mellom faktiske tall og budsjettet.
-  const revenueVariance = selectedRevenue - budgetRevenue;
-  const expensesVariance = selectedExpenses - budgetExpenses;
-  const profitVariance = selectedProfit - budgetProfit;
-
-  // Henter økonomitallene for måneden før den valgte rapportperioden.
-  const previousFinancials = getMonthlyFinancials(
-    totalsByMonthAndType,
-    previousMonth,
+  const {
+    revenue: revenueVariance,
+    expenses: expensesVariance,
+    profit: profitVariance,
+  } = calculateBudgetVariance(
+    {
+      revenue: selectedRevenue,
+      expenses: selectedExpenses,
+      profit: selectedProfit,
+    },
+    {
+      revenue: budgetRevenue,
+      expenses: budgetExpenses,
+      profit: budgetProfit,
+    },
   );
 
   const previousRevenue = previousFinancials.revenue;
