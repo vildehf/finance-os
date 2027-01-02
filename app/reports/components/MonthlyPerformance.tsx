@@ -1,19 +1,12 @@
-type MonthData = {
-  label: string
-  revenue: number
-  expenses: number
-  profit: number
-}
+// Importerer gjenbrukbare finansielle domenetyper.
+import type { FinancialPeriod, FinancialChanges } from '@/app/types/finance'
 
+// Definerer dataene komponenten trenger for å sammenligne to perioder.
 type MonthlyPerformanceProps = {
-  previousMonth: MonthData
-  selectedMonth: MonthData
+  previousMonth: FinancialPeriod
+  selectedMonth: FinancialPeriod
   hasPreviousMonthData: boolean
-  changes: {
-    revenue: number | null
-    expenses: number | null
-    profit: number | null
-  }
+  changes: FinancialChanges
 }
 
 export default function MonthlyPerformance({

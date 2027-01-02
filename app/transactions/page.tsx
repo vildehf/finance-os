@@ -3,6 +3,11 @@ import { transactions } from '@/db/schema'
 import { db } from '../../db'
 import { desc, eq, and, gte, lt, ilike, or, sql } from 'drizzle-orm'
 import TransactionSearch from './components/TransactionSearch'
+import {
+  isTransactionType,
+  type TransactionSearchParams,
+  type TransactionFilters,
+} from '@/app/types/transaction'
 
 // Formaterer dato fra YYYY-MM-DD til DD.MM.YYYY
 function formatDate(date: string) {
@@ -16,15 +21,7 @@ function capitalize(value: string) {
 }
 
 // Bygger filterlenker uten å miste aktive måneds- eller søkefiltre.
-function buildFilterHref({
-  type,
-  month,
-  search,
-}: {
-  type?: string
-  month?: string
-  search?: string
-}) {
+function buildFilterHref({ type, month, search }: TransactionFilters): string {
   const params = new URLSearchParams()
 
   if (type) params.set('type', type)
@@ -39,11 +36,7 @@ function buildFilterHref({
 export default async function TransactionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    type?: string
-    month?: string
-    search?: string
-  }>
+  searchParams: Promise<TransactionSearchParams>
 }) {
   const params = await searchParams
   const type = params.type
@@ -57,9 +50,8 @@ export default async function TransactionsPage({
       })
     : null
 
-  const validType = type === 'revenue' || type === 'expense' ? type : undefined
+  const validType = isTransactionType(type) ? type : undefined
   const startDate = month ? `${month}-01` : undefined
-
   const nextMonth = month ? new Date(`${month}-01T00:00:00`) : undefined
 
   if (nextMonth) {
