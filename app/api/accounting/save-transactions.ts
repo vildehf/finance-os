@@ -1,18 +1,21 @@
-import { db } from "@/db";
-import { transactions } from "@/db/schema";
-import type { AccountingTransaction } from "./validate";
+import { db } from '@/db'
+import { transactions } from '@/db/schema'
+import type { AccountingTransaction } from './validate'
 
-const ACCOUNTING_SOURCE = "mock-accounting-system";
+const ACCOUNTING_SOURCE = 'mock-accounting-system'
+
+// Utleder typen for nye transaksjoner fra databaseskjemaet.
+type NewTransaction = typeof transactions.$inferInsert
 
 // Lagrer importerte transaksjoner uten å opprette duplikater.
 export async function saveAccountingTransactions(
   importedTransactions: AccountingTransaction[],
-) {
+): Promise<number> {
   if (importedTransactions.length === 0) {
-    return 0;
+    return 0
   }
 
-  const values = importedTransactions.map((transaction) => ({
+  const values: NewTransaction[] = importedTransactions.map((transaction) => ({
     date: transaction.date,
     description: transaction.description,
     amount: transaction.amount.toString(),
@@ -20,7 +23,7 @@ export async function saveAccountingTransactions(
     type: transaction.type,
     externalId: transaction.externalId,
     source: ACCOUNTING_SOURCE,
-  }));
+  }))
 
   const inserted = await db
     .insert(transactions)
@@ -28,7 +31,7 @@ export async function saveAccountingTransactions(
     .onConflictDoNothing({
       target: [transactions.source, transactions.externalId],
     })
-    .returning({ id: transactions.id });
+    .returning({ id: transactions.id })
 
-  return inserted.length;
+  return inserted.length
 }

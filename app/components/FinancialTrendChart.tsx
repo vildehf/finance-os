@@ -1,56 +1,44 @@
-type ChartData = {
-  month: string;
-  revenue: number;
-  expenses: number;
-};
+import type { FinancialTrendPoint } from '@/app/types/finance'
 
+// Definerer datagrunnlaget for den finansielle trendgrafen.
 type Props = {
-  data: ChartData[];
-};
+  data: FinancialTrendPoint[]
+}
 
 export default function FinancialTrendChart({ data }: Props) {
   if (data.length === 0) {
     return (
       <section className="mt-8 rounded-xl border bg-white p-6">
         <h2 className="text-lg font-semibold">Financial trend</h2>
-        <p className="mt-2 text-sm text-slate-500">
-          No transaction data available.
-        </p>
+        <p className="mt-2 text-sm text-slate-500">No transaction data available.</p>
       </section>
-    );
+    )
   }
 
-  const width = 600;
-  const height = 240;
-  const left = 60;
-  const right = 20;
-  const top = 20;
-  const bottom = 45;
+  const width = 600
+  const height = 240
+  const left = 60
+  const right = 20
+  const top = 20
+  const bottom = 45
 
-  const chartWidth = width - left - right;
-  const chartHeight = height - top - bottom;
+  const chartWidth = width - left - right
+  const chartHeight = height - top - bottom
 
-  const maxValue = Math.max(
-    1,
-    ...data.flatMap((item) => [item.revenue, item.expenses]),
-  );
+  const maxValue = Math.max(1, ...data.flatMap((item) => [item.revenue, item.expenses]))
 
-  const x = (index: number) =>
-    left + (index / Math.max(data.length - 1, 1)) * chartWidth;
+  const x = (index: number) => left + (index / Math.max(data.length - 1, 1)) * chartWidth
 
-  const y = (value: number) =>
-    top + chartHeight - (value / maxValue) * chartHeight;
+  const y = (value: number) => top + chartHeight - (value / maxValue) * chartHeight
 
-  const createLine = (key: "revenue" | "expenses") =>
-    data.map((item, index) => `${x(index)},${y(item[key])}`).join(" ");
+  const createLine = (key: 'revenue' | 'expenses') =>
+    data.map((item, index) => `${x(index)},${y(item[key])}`).join(' ')
 
   return (
     <section className="mt-8 rounded-xl border border-slate-200 bg-white px-6 py-6 shadow-sm">
-      {" "}
+      {' '}
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Financial trend
-        </h2>
+        <h2 className="text-lg font-semibold text-slate-900">Financial trend</h2>
         <p className="mt-1 text-sm text-slate-500">
           Revenue and expenses over the last six available months.
         </p>
@@ -72,8 +60,8 @@ export default function FinancialTrendChart({ data }: Props) {
         aria-label="Line chart showing monthly revenue and expenses"
       >
         {[0, 0.5, 1].map((fraction) => {
-          const value = maxValue * fraction;
-          const position = y(value);
+          const value = maxValue * fraction
+          const position = y(value)
 
           return (
             <g key={fraction}>
@@ -85,17 +73,11 @@ export default function FinancialTrendChart({ data }: Props) {
                 stroke="#e2e8f0"
                 strokeDasharray="4 4"
               />
-              <text
-                x={left - 10}
-                y={position + 4}
-                textAnchor="end"
-                fontSize="11"
-                fill="#64748b"
-              >
+              <text x={left - 10} y={position + 4} textAnchor="end" fontSize="11" fill="#64748b">
                 {Math.round(value / 1000)}k
               </text>
             </g>
-          );
+          )
         })}
 
         {data.map((item, index) => (
@@ -107,15 +89,15 @@ export default function FinancialTrendChart({ data }: Props) {
             fontSize="11"
             fill="#64748b"
           >
-            {new Intl.DateTimeFormat("en-GB", {
-              month: "short",
-              timeZone: "UTC",
+            {new Intl.DateTimeFormat('en-GB', {
+              month: 'short',
+              timeZone: 'UTC',
             }).format(new Date(`${item.month}-01T12:00:00Z`))}
           </text>
         ))}
 
         <polyline
-          points={createLine("revenue")}
+          points={createLine('revenue')}
           fill="none"
           stroke="#2563eb"
           strokeWidth="3"
@@ -124,7 +106,7 @@ export default function FinancialTrendChart({ data }: Props) {
         />
 
         <polyline
-          points={createLine("expenses")}
+          points={createLine('expenses')}
           fill="none"
           stroke="#f43f5e"
           strokeWidth="3"
@@ -140,5 +122,5 @@ export default function FinancialTrendChart({ data }: Props) {
         ))}
       </svg>
     </section>
-  );
+  )
 }

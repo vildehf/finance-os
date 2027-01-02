@@ -1,3 +1,4 @@
+import type { FinancialSummary, FinancialChanges, FinancialWidths } from '@/app/types/finance'
 import { getBudgetByMonth, getTotalsByMonthAndType, getExpensesByCategory } from './report-data'
 import {
   calculateBudgetVariance,
@@ -32,7 +33,8 @@ export async function getReportPeriodData(requestedMonth?: string) {
   const budgetRevenue = Number(selectedBudget?.revenue ?? 0)
   const budgetExpenses = Number(selectedBudget?.expenses ?? 0)
 
-  const budget = {
+  // Samler budsjetterte nøkkeltall i den felles finansielle domenetypen.
+  const budget: FinancialSummary = {
     revenue: budgetRevenue,
     expenses: budgetExpenses,
     profit: budgetRevenue - budgetExpenses,
@@ -50,13 +52,15 @@ export async function getReportPeriodData(requestedMonth?: string) {
   const selectedMonthLabel = formatMonthLabel(selectedMonth)
   const previousMonthLabel = formatMonthLabel(previousMonth)
 
-  const changes = {
+  // Beregner prosentvise endringer mellom rapportperiodene.
+  const changes: FinancialChanges = {
     revenue: calculatePercentageChange(selectedFinancials.revenue, previousFinancials.revenue),
     expenses: calculatePercentageChange(selectedFinancials.expenses, previousFinancials.expenses),
     profit: calculatePercentageChange(selectedFinancials.profit, previousFinancials.profit),
   }
 
-  const widths = {
+  // Beregner relative stolpebredder for den visuelle periodesammenligningen.
+  const widths: FinancialWidths = {
     revenue: calculateBarWidth(previousFinancials.revenue, selectedFinancials.revenue),
     expenses: calculateBarWidth(previousFinancials.expenses, selectedFinancials.expenses),
     profit: calculateBarWidth(previousFinancials.profit, selectedFinancials.profit),

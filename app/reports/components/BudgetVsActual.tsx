@@ -1,24 +1,18 @@
+import type { FinancialSummary, FinancialMetric } from '@/app/types/finance'
+
+// Definerer dataene komponenten trenger for å vise budsjettavvik.
 type BudgetVsActualProps = {
   monthLabel: string
-  budget: {
-    revenue: number
-    expenses: number
-    profit: number
-  }
-  actual: {
-    revenue: number
-    expenses: number
-    profit: number
-  }
-  variance: {
-    revenue: number
-    expenses: number
-    profit: number
-  }
+  budget: FinancialSummary
+  actual: FinancialSummary
+  variance: FinancialSummary
 }
 
 // Vurderer om et budsjettavvik er positivt eller negativt for resultatet.
-function getVarianceStatus(variance: number, metric: 'revenue' | 'expenses' | 'profit') {
+function getVarianceStatus(
+  variance: number,
+  metric: FinancialMetric,
+): 'On budget' | 'Favorable' | 'Unfavorable' {
   if (variance === 0) {
     return 'On budget'
   }
