@@ -9,6 +9,17 @@ export type AccountingTransaction = {
   type: TransactionType
 }
 
+// Kontrollerer at datoen har riktig format og eksisterer i kalenderen.
+function isValidDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false
+  }
+
+  const date = new Date(`${value}T00:00:00.000Z`)
+
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
 // Kontrollerer at data fra API-et har riktig struktur.
 export function isAccountingTransaction(value: unknown): value is AccountingTransaction {
   if (typeof value !== 'object' || value === null) {
@@ -21,7 +32,7 @@ export function isAccountingTransaction(value: unknown): value is AccountingTran
     typeof transaction.externalId === 'string' &&
     transaction.externalId.trim().length > 0 &&
     typeof transaction.date === 'string' &&
-    /^\d{4}-\d{2}-\d{2}$/.test(transaction.date) &&
+    isValidDate(transaction.date) &&
     typeof transaction.description === 'string' &&
     transaction.description.trim().length > 0 &&
     typeof transaction.amount === 'number' &&
